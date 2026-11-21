@@ -50,7 +50,7 @@
 - Настроенный из коробки FullCone NAT, ZRam
 - Дополнительный набор пакетов (современная тема, файловый менеджер, менеджер дисков)
 - Настроенный https с самоподписанным сертификатом (openssl)
-- Встроенный [скрипт для расширения встроенной памяти роутера](https://github.com/anzix/LWrtBuilder/blob/main/files/usr/share/extpart.sh)
+- Встроенный [скрипт для расширения встроенной памяти роутера](./files/usr/share/extpart.sh)
 
 ## Если вас не устраивают мои настройки?
 
@@ -58,11 +58,41 @@
 нужды
 
 - defconfig (модули ядра, наличия каких-то оф. пакетов, feed репозитории и т.д):
-  Для каждого устройства собственный `.config`, как например для [axt1800.config](https://github.com/anzix/LWrtBuilder/tree/main/config)
-- Настройки при первом запуске: [zzz-default-settings](https://github.com/anzix/LWrtBuilder/blob/main/default-settings-anzix/files/zzz-default-settings)
-- Кастомные пакеты: [git-clone.sh](https://github.com/anzix/LWrtBuilder/blob/main/sh/git-clone.sh)
-- Специфичные настройки (фиксирование хеша vermagic, применение собственных
-  патчей и т.д): [specific-setup.sh](https://github.com/anzix/LWrtBuilder/blob/main/sh/specific-setup.sh)
+  У каждого устройства собственный `.config`, как например для [axt1800.config](./config/)
+- Настройки при первом запуске: [zzz-default-settings](./default-settings-anzix/files/zzz-default-settings)
+- Кастомные пакеты: [git-clone.sh](./sh/git-clone.sh)
+- Специфичные настройки (фиксирование хеша vermagic, применение собственных патчей
+  и т.д): [specific-setup.sh](./sh/specific-setup.sh)
+
+Каталоги и файлы в них:
+
+- [.github/workflows/](./.github/workflows/)
+
+  В этом каталоге хранятся файлы для начального действия сборки а также повторяемых
+  действий
+
+  - [Build IPQ-60xx.yml](./.github/workflows/Build%20IPQ-60xx.yml) главный профиль
+    сборки для платформы IPQ-60xx. Использует рецепты `./.github/workflows/_openwrt-build-device.yml`
+    для сборки каждого устройства и `./.github/actions/openwrt-publish-release`
+    для публикации
+
+    > Можно настроить сборку по расписанию
+
+  - `_openwrt-build-device.yml` переиспользуемый workflow который использует
+    `Build IPQ-60xx.yml`. Содержит полную цепочку настройки виртуального окружения
+    и сборки LibWrt для каждого устройства. Является самым важным файлом
+
+- [.github/workflows/](./.github/actions/)
+
+  В этом каталоге содержатся файлы которые выполняют повторяющиеся действия после
+  сборки (workflow) каждого устройства
+
+  - `openwrt-publish-release/action.yml` объединяет артефакты для отдельных устройств,
+    формирует описание release-body, публикует релиз на Github и удаляет старые
+    экземпляры запусков
+
+  - `openwrt-release-firmware/action.yml` подготавливает целевой каталог для
+    файлов прошивок, загружает его, создаёт release-tag и удалите старые артефакты.
 
 До начала сборки прошивки необходимо в вашем форк репозитории **зайти в
 Settings - Actions, General** и в **`Workflow permissions`** поменять с **`Read
@@ -127,8 +157,8 @@ Error: Resource not accessible by integration - https://docs.github.com/rest/rel
 3. Беспроводная сеть Wifi (5Ghz) постоянно разрывает соединение с подключённым
    устройством
 
-   При проверке командой `logread | grep hostapd | tail -n 100` обнаружил в
-   когда произёл обрыв соединения
+   При проверке командой `logread | grep hostapd | tail -n 100` в логах вот что
+   обнаружил когда произошёл обрыв соединения
 
    ```txt
    Sat Oct 24 11:20:41 2026 daemon.info hostapd: phy0-ap0: STA xx:xx:xx:xx:xx:67 IEEE 802.11: disconnected due to excessive missing ACKs
@@ -148,7 +178,6 @@ Error: Resource not accessible by integration - https://docs.github.com/rest/rel
    - В Luci - Сеть - Беспроводная сеть - Редактируем 5ghz точку - ниже в `Настройка
      сети` жмём `Расширенные настройки`, в самом низу убрать галочку `Не ассоциировать
      при низком подтверждении`
-
 
 ## TODO
 
