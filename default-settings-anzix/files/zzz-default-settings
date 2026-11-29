@@ -113,18 +113,6 @@ if [ "$( $PACKAGE_MANAGER 2>/dev/null | grep -c "^ttyd")" -ne '0' ];then
 fi
 
 
-# Configure tailscale
-# Removes traffic logging from devices that send it to log.tailscale.com.
-# https://forum.routerich.ru/t/instrukcziya-dlya-podklyucheniya-udalyonnogo-dostupa-s-pomoshhyu-tailscale/766/21
-# if [ "$( $PACKAGE_MANAGER 2>/dev/null | grep -c "^tailscale")" -ne '0' ];then
-#    if [ "$( grep -c "no-logs-no-support'")" -ne '0' ] ;then
-#       sed -i '/procd_set_param command /a\  procd_append_param command --no-logs-no-support' /etc/init.d/tailscale
-#       sed -i 's|/usr/sbin/tailscaled --cleanup|/usr/sbin/tailscaled --cleanup --no-logs-no-support|g'  /etc/init.d/tailscale
-#    fi
-#    uci commit tailscale
-# fi
-
-
 # Set default theme
 # Hints:
 # `/luci-static/bootstrap` default bootstrap

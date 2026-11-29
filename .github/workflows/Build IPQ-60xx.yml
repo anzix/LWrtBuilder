@@ -10,8 +10,12 @@ on:
         description: 'Should Docker be compiled?'
         required: false
         default: 'false'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
       tag:
-        description: 'libwrt version'
+        description: 'LibWrt LuCi version tag'
         required: false
         default: 'v25.12.2'
 
@@ -46,7 +50,7 @@ jobs:
       - name: Publish release
         uses: ./.github/actions/openwrt-publish-release
         with:
-          release-tag-prefix: IPQ60xx-25.12-${{ github.event.inputs.tag }}
+          release-tag-prefix: IPQ60xx-${{ github.event.inputs.tag }}
           source-url: ${{ github.inputs.repo_url }}
           source-branch: ${{ github.event.inputs.tag }}
           release-files: all-artifacts/firmware-*/*

@@ -1,4 +1,4 @@
-# Авто-сборщик [LiBwrt](https://github.com/LiBwrt/LibWrt) (форк ImmortalWrt с патчами для IPQ60XX и IPQ807X)
+# Авто-сборщик [LibWrt](https://github.com/LiBwrt/LibWrt) (форк ImmortalWrt с патчами для IPQ60XX и IPQ807X)
 
 ## Информация по поддерживаемым устройствам
 
@@ -54,45 +54,58 @@
 
 ## Если вас не устраивают мои настройки?
 
-Тогда [форкайте](https://github.com/anzix/LWrtBuilder/fork) и изменяйте под ваши
-нужды
-
-- defconfig (модули ядра, наличия каких-то оф. пакетов, feed репозитории и т.д):
-  У каждого устройства собственный `.config`, как например для [axt1800.config](./config/)
-- Настройки при первом запуске: [zzz-default-settings](./default-settings-anzix/files/zzz-default-settings)
-- Кастомные пакеты: [git-clone.sh](./sh/git-clone.sh)
-- Специфичные настройки (фиксирование хеша vermagic, применение собственных патчей
-  и т.д): [specific-setup.sh](./sh/specific-setup.sh)
+Тогда [форкайте](https://github.com/anzix/LWrtBuilder/fork), используйте его как
+шаблон и изменяйте под ваши нужды. Для понимания вот структура репозитория:
 
 Каталоги и файлы в них:
 
 - [.github/workflows/](./.github/workflows/)
 
-  В этом каталоге хранятся файлы для начального действия сборки а также повторяемых
+  В этом каталоге хранятся файлы CI/CD для начального действия сборки а также повторяемых
   действий
 
   - [Build IPQ-60xx.yml](./.github/workflows/Build%20IPQ-60xx.yml) главный профиль
-    сборки для платформы IPQ-60xx. Использует рецепты `./.github/workflows/_openwrt-build-device.yml`
-    для сборки каждого устройства и `./.github/actions/openwrt-publish-release`
+    сборки для платформы IPQ-60xx. Использует рецепты [`./.github/workflows/_openwrt-build-device.yml`](./.github/workflows/_openwrt-build-device.yml)
+    для сборки каждого устройства и [`./.github/actions/openwrt-publish-release/action.yml`](./.github/actions/openwrt-publish-release/action.yml)
     для публикации
 
     > Можно настроить сборку по расписанию
 
-  - `_openwrt-build-device.yml` переиспользуемый workflow который использует
-    `Build IPQ-60xx.yml`. Содержит полную цепочку настройки виртуального окружения
-    и сборки LibWrt для каждого устройства. Является самым важным файлом
+  - [`_openwrt-build-device.yml`](./.github/workflows/_openwrt-build-device.yml)
+    переиспользуемый workflow который использует [`Build IPQ-60xx.yml`](./.github/workflows/Build%20IPQ-60xx.yml).
+    Содержит полную цепочку настройки виртуального окружения и сборки LibWrt
+    для каждого устройства. Является самым важным файлом
 
 - [.github/workflows/](./.github/actions/)
 
   В этом каталоге содержатся файлы которые выполняют повторяющиеся действия после
   сборки (workflow) каждого устройства
 
-  - `openwrt-publish-release/action.yml` объединяет артефакты для отдельных устройств,
-    формирует описание release-body, публикует релиз на Github и удаляет старые
-    экземпляры запусков
+  - [`openwrt-publish-release/action.yml`](./.github/actions/openwrt-publish-release/action.yml)
+    объединяет артефакты для отдельных устройств, формирует описание release-body,
+    публикует релиз на Github и удаляет старые экземпляры запусков
 
-  - `openwrt-release-firmware/action.yml` подготавливает целевой каталог для
-    файлов прошивок, загружает его, создаёт release-tag и удалите старые артефакты.
+  - [`openwrt-release-firmware/action.yml`](./.github/actions/openwrt-release-firmware/action.yml)
+    подготавливает целевой каталог для файлов прошивок, загружает его, создаёт
+    release-tag и удалите старые артефакты.
+
+- Полезные вспомогательные shell скрипты внутри [./files/](./files/): Накладывает
+  на rootfs прошивку файлы в целевую файловую систему
+
+- Профили устройства [./config/](./config/): Так называемые defconfig (содержит
+  модули ядра, наличия каких-то оф. пакетов, feed репозитории и т.д):
+
+  У каждого устройства собственный `.config`, как например [axt1800.config](./config/axt1800.config)
+
+  > Также в данном каталоге могут быть файлы фукнкции, дополняющий текущий defconfig
+  > устройства. Например [./config/docker.config](./config/docker.config) применяется
+  > к текущему defconfig профилю устройства если в `Should Docker be compiled?`
+  > выбран `true`
+
+- Настройки при первом запуске: [zzz-default-settings](./default-settings-anzix/files/zzz-default-settings)
+- Кастомные пакеты: [git-clone.sh](./sh/git-clone.sh), указываются в блоке `REPOS`
+- Специфичные настройки (фиксирование хеша vermagic, применение собственных патчей
+  и т.д): [specific-setup.sh](./sh/specific-setup.sh)
 
 До начала сборки прошивки необходимо в вашем форк репозитории **зайти в
 Settings - Actions, General** и в **`Workflow permissions`** поменять с **`Read
@@ -111,9 +124,10 @@ Error: Resource not accessible by integration - https://docs.github.com/rest/rel
 
 ## Время сборки
 
-В первый раз прошивка собирается где-то за 2 часа (может чуть больше). После успешной
-сборки **и создания кеша** при повторной сборки - 1 час (иногда чуть дольше, +15-40
-минут). Если повезёт то вообще за 40~50 минут.
+В первый раз (или при большом перерыве) прошивка собирается где-то за 2-3 часа
+(может чуть больше). После успешной сборки **и создания кэша** при повторной
+сборки - 1 час (иногда чуть дольше, +15-40 минут). Если повезёт то вообще за
+40~50 минут.
 
 ## Проблемы и способы их решения
 
