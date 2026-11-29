@@ -34,6 +34,9 @@ declare -A REPOS=(
     # Used by: CONFIG_PACKAGE_luci-proto-amneziawg=y
     ["https://github.com/Slava-Shchipunov/awg-openwrt"]=""
 
+    # Used by: CONFIG_PACKAGE_byedpi-git=y
+    ["https://github.com/anzix/ByeDPI-OpenWrt"]="byedpi-refactor"
+
     # Used by: CONFIG_PACKAGE_luci-app-wizard=y
     ["https://github.com/kiddin9/luci-app-wizard"]=""
 )
